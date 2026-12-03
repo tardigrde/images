@@ -2,7 +2,8 @@
 
 My container images. One folder per image family:
 
-- `opencode/`: images for [opencode](https://github.com/anomalyco/opencode) (`opencode-image`, `opencode-image-eval`), and the `ci-image` that shares their tool and desktop layers.
+- `opencode/`: images for [opencode](https://github.com/anomalyco/opencode) (`opencode-image`, `opencode-image-eval`).
+- `ci/`: `ci-image`, for CI jobs that run an Electron app under Xvfb, for example the Obsidian plugin e2e suite (amd64 and arm64). Root, so Electron needs `--no-sandbox`. Tags: the Node version of its base image, `latest`, and `<version>-<git sha>`.
 - `openclaw/`: the OpenClaw gateway for the home-cluster VPS (`openclaw-image`, amd64 only). See `openclaw/README.md`.
 
 The repo was called `opencode-image` until 2026-11-21. The package names did not change.
@@ -19,17 +20,12 @@ Nothing private goes into these images. Tokens and repos come in at runtime.
 | --- | --- | --- | --- | --- |
 | `server` | `ghcr.io/tardigrde/opencode-image` | An opencode server, for example on a small arm64 k3s node | `opencode` (uid 1000) | `opencode` |
 | `eval` | `ghcr.io/tardigrde/opencode-image-eval` | Agent evals in containers, for example [Harbor](https://github.com/harbor-framework/harbor) | `root` | none (`bash`) |
-| `ci` | `ghcr.io/tardigrde/ci-image` | CI jobs that run an Electron app under Xvfb, for example the Obsidian plugin e2e suite | `root` | `tini` (`bash`) |
 
-Tags: `<version>`, `latest`, and `<version>-<git sha>`. For `server` and
-`eval` the version is the opencode CLI inside (2.x). For `ci` it is the Node
-version (for example `24.23.0`).
+Tags for both images: `<opencode version>`, `latest`, and
+`<opencode version>-<git sha>`. The version is the opencode CLI inside that
+image: 2.x for both `server` and `eval`.
 
-`server` and `ci` share a `desktop` stage: the Chromium and Electron system
-libraries, Xvfb, and Node (from the official `node` image, pinned by tag and
-digest). As root, `ci` needs `--no-sandbox` for Electron and Chromium.
-
-One `opencode/Dockerfile` builds all three. A shared `base` stage holds the tools. Each variant
+One `opencode/Dockerfile` builds both. A shared `base` stage holds the tools. Each variant
 is a stage on top of it, so a new use case is one new stage. The `server` stage is
 last, so a plain `docker build .` still gives the server image.
 
