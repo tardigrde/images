@@ -29,6 +29,8 @@ jobs:
           - { key: opencode-server, dir: opencode, target: server, image: opencode-image, arch: arm64, runner: ubuntu-24.04-arm }
           - { key: opencode-eval, dir: opencode, target: eval, image: opencode-image-eval, arch: amd64, runner: ubuntu-24.04 }
           - { key: opencode-eval, dir: opencode, target: eval, image: opencode-image-eval, arch: arm64, runner: ubuntu-24.04-arm }
+          - { key: ci, dir: opencode, target: ci, image: ci-image, arch: amd64, runner: ubuntu-24.04 }
+          - { key: ci, dir: opencode, target: ci, image: ci-image, arch: arm64, runner: ubuntu-24.04-arm }
           # openclaw runs on the VPS only (amd64).
           - { key: openclaw, dir: openclaw, target: "", image: openclaw-image, arch: amd64, runner: ubuntu-24.04 }
     env:
@@ -80,6 +82,11 @@ jobs:
             opencode-eval)
               docker run --rm smoke:opencode-eval bash -c 'test "$(id -u)" = 0; git --version; gh --version | head -1; rg --version | head -1; /root/.harbor/agents/opencode-v2/node_modules/.bin/opencode --version'
               ;;
+            ci)
+              docker run --rm smoke:ci bash -c 'test "$(id -u)" = 0; node --version; npm --version; git --version; gh --version | head -1'
+              # tini is PID 1, so xvfb-run gets its ready signal instead of hanging.
+              timeout 60 docker run --rm smoke:ci xvfb-run -a bash -c 'test -n "$DISPLAY"'
+              ;;
             openclaw)
               docker run --rm --entrypoint bash smoke:openclaw -c 'test "$(id -u)" = 1000; openclaw --version; composio --version; age --version; sqlite3 --version; git --version; opencode --version; command -v acpx'
               ;;
@@ -111,8 +118,11 @@ jobs:
       matrix:
         include:
           # version_arg: the ARG in the Dockerfile that holds the main program version (the tag).
+          # version_from: a sed pattern instead, when the version is not an ARG.
           - { key: opencode-server, dir: opencode, image: opencode-image, version_arg: OPENCODE_VERSION }
           - { key: opencode-eval, dir: opencode, image: opencode-image-eval, version_arg: OPENCODE_V2_VERSION }
+          # ci: the tag is the Node version of the pinned node stage.
+          - { key: ci, dir: opencode, image: ci-image, version_from: 's/^FROM node:\([0-9.]*\)-.*/\1/p' }
           - { key: openclaw, dir: openclaw, image: openclaw-image, version_arg: OPENCLAW_VERSION }
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
@@ -132,7 +142,10 @@ jobs:
       - id: v
         # The tag is the version of the main program inside the image.
         run: |
-          echo "version=$(sed -n "s/^ARG ${{ matrix.version_arg }}=//p" ${{ matrix.dir }}/Dockerfile)" >> "$GITHUB_OUTPUT"
+          pattern='${{ matrix.version_from || format('s/^ARG {0}=//p', matrix.version_arg) }}'
+          v=$(sed -n "$pattern" ${{ matrix.dir }}/Dockerfile)
+          test -n "$v" || { echo "no version found with $pattern" >&2; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Create the manifest
         working-directory: ${{ runner.temp }}/digests
         run: |

@@ -19,6 +19,7 @@ Nothing private goes into these images. Tokens and repos come in at runtime.
 | --- | --- | --- | --- | --- |
 | `server` | `ghcr.io/tardigrde/opencode-image` | An opencode server, for example on a small arm64 k3s node | `opencode` (uid 1000) | `opencode` |
 | `eval` | `ghcr.io/tardigrde/opencode-image-eval` | Agent evals in containers, for example [Harbor](https://github.com/harbor-framework/harbor) | `root` | none (`bash`) |
+| `ci` | `ghcr.io/tardigrde/ci-image` | CI jobs that run an Electron app under Xvfb, for example the Obsidian plugin e2e suite | `root` | `tini` (`bash`) |
 
 Tags for both images: `<opencode version>`, `latest`, and
 `<opencode version>-<git sha>`. The version is the opencode CLI inside that

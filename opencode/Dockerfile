@@ -1,6 +1,9 @@
 # Misc opencode images. One Dockerfile, a shared tool layer, one stage per use case:
 #   server  opencode server for a k3s node (non-root, HOME=/workspace). Default stage.
 #   eval    root image for agent evals (Harbor): V2 CLI pre-installed, no entrypoint.
+#   ci      root image for CI jobs that run Electron apps under Xvfb (the Obsidian
+#           plugin e2e suite): Node, the desktop libraries, xvfb. No app binaries:
+#           a job downloads the app it tests (Obsidian's license forbids shipping it).
 # Both build for linux/amd64 and linux/arm64.
 # Debian slim (glibc), git, gh, mise, ripgrep. Toolchains (mise) and browsers
 # (Playwright) install at runtime.
@@ -62,11 +65,15 @@ COPY --from=v2-build /root/.harbor /root/.harbor
 WORKDIR /app
 CMD ["bash"]
 
-# --- server: keep last so a plain `docker build .` is still the server image -
-FROM base AS server
+# Node for the desktop stage (Node 24 LTS; the Obsidian plugin needs >= 24).
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS node
+
+# --- desktop: what a browser or an Electron app needs, headless ------------
 # System libraries for Playwright's headless Chromium (its "chromium" list for
-# debian13, plus basic fonts). The browser itself installs at runtime into
-# /workspace: a non-root user cannot apt install.
+# debian13, plus basic fonts), the Electron extras (GTK, libsecret, libxss,
+# libxtst), Xvfb, and Node. The browser or app itself installs at runtime: a
+# non-root user cannot apt install, and some apps may not be redistributed.
+FROM base AS desktop
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       fontconfig fonts-liberation fonts-noto-color-emoji \
@@ -75,7 +82,30 @@ RUN apt-get update \
       libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 \
       libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 \
       libxrandr2 \
+      libgtk-3-0t64 libsecret-1-0 libxss1 libxtst6 \
+      xauth xvfb \
  && rm -rf /var/lib/apt/lists/*
+# Node from the official image (same Debian release), pinned by tag and digest
+# so Renovate and Dependabot bump both together.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+ && node --version && npm --version
+
+# --- ci: GitHub Actions `container:` jobs (root, no entrypoint) -------------
+# For example the Obsidian plugin e2e job: `xvfb-run -a npm run verify -- app`.
+# Root on purpose: actions/checkout and npm caches expect a writable workspace
+# owned by the job user, which is root in a container job.
+FROM desktop AS ci
+WORKDIR /github/workspace
+# tini as PID 1: xvfb-run waits for Xvfb's SIGUSR1, which never arrives when
+# xvfb-run itself is PID 1, so `docker run ... xvfb-run` would hang forever.
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["bash"]
+
+# --- server: keep last so a plain `docker build .` is still the server image -
+FROM desktop AS server
 # HOME is the workspace volume: repos, opencode data, mise, caches survive restarts.
 RUN useradd --uid 1000 --user-group --home-dir /workspace --no-create-home --shell /bin/bash opencode \
  && mkdir -p /workspace && chown opencode:opencode /workspace
