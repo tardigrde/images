@@ -7,5 +7,8 @@ updates:
     directory: /opencode
     schedule: {interval: weekly}
   - package-ecosystem: docker
+    directory: /ci
+    schedule: {interval: weekly}
+  - package-ecosystem: docker
     directory: /openclaw
     schedule: {interval: weekly}
