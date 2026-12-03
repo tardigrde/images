@@ -77,13 +77,13 @@ jobs:
           case "${{ matrix.key }}" in
             opencode-server)
               docker run --rm smoke:opencode-server --version
-              docker run --rm --entrypoint bash smoke:opencode-server -c 'id; git --version; gh --version | head -1; mise --version; rg --version | head -1'
+              docker run --rm --entrypoint bash smoke:opencode-server -euo pipefail -c 'id; git --version; gh --version | head -1; mise --version; rg --version | head -1; node --version; test "$(npm config get prefix)" = /workspace/.local'
               ;;
             opencode-eval)
               docker run --rm smoke:opencode-eval bash -c 'test "$(id -u)" = 0; git --version; gh --version | head -1; rg --version | head -1; /root/.harbor/agents/opencode-v2/node_modules/.bin/opencode --version'
               ;;
             ci)
-              docker run --rm smoke:ci bash -c 'test "$(id -u)" = 0; node --version; npm --version; git --version; gh --version | head -1'
+              docker run --rm smoke:ci bash -euo pipefail -c 'test "$(id -u)" = 0; node --version; npm --version; npx --version; git --version; gh --version | head -1'
               # tini is PID 1, so xvfb-run gets its ready signal instead of hanging.
               timeout 60 docker run --rm smoke:ci xvfb-run -a bash -c 'test -n "$DISPLAY"'
               ;;

@@ -93,14 +93,17 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
  && node --version && npm --version
 
-# --- ci: GitHub Actions `container:` jobs (root, no entrypoint) -------------
+# --- ci: CI jobs that run an Electron app under Xvfb (root) ------------------
 # For example the Obsidian plugin e2e job: `xvfb-run -a npm run verify -- app`.
 # Root on purpose: actions/checkout and npm caches expect a writable workspace
-# owned by the job user, which is root in a container job.
+# owned by the job user, which is root in a container job. As root, Electron
+# and Chromium need `--no-sandbox`.
 FROM desktop AS ci
 WORKDIR /github/workspace
-# tini as PID 1: xvfb-run waits for Xvfb's SIGUSR1, which never arrives when
-# xvfb-run itself is PID 1, so `docker run ... xvfb-run` would hang forever.
+# tini as PID 1 for `docker run ... xvfb-run ...`: xvfb-run waits for Xvfb's
+# SIGUSR1, which never arrives when xvfb-run itself is PID 1. (A GitHub
+# `container:` job replaces the entrypoint with `tail -f /dev/null` and runs
+# steps with `docker exec`, so there xvfb-run is never PID 1 anyway.)
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["bash"]
 
@@ -110,7 +113,10 @@ FROM desktop AS server
 RUN useradd --uid 1000 --user-group --home-dir /workspace --no-create-home --shell /bin/bash opencode \
  && mkdir -p /workspace && chown opencode:opencode /workspace
 
+# NPM_CONFIG_PREFIX: `npm install -g` as uid 1000 goes to ~/.local (on PATH),
+# not to the root-owned /usr/local.
 ENV HOME=/workspace \
+    NPM_CONFIG_PREFIX=/workspace/.local \
     PATH=/workspace/.local/share/mise/shims:/workspace/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 USER 1000:1000
