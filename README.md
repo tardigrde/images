@@ -4,6 +4,7 @@ My container images. One folder per image family:
 
 - `opencode/`: images for [opencode](https://github.com/anomalyco/opencode) (`opencode-image`, `opencode-image-eval`).
 - `ci/`: `ci-image`, for CI jobs that run an Electron app under Xvfb, for example the Obsidian plugin e2e suite (amd64 and arm64). Root, so Electron needs `--no-sandbox`. Tags: the Node version of its base image, `latest`, and `<version>-<git sha>`.
+- `ci/` also builds `ci-review-image` (the `review` stage): `ci-image` plus the opencode CLI, `gh`, `rg`, and a non-root user `agent` (uid 1001), for a CI job that runs an agent reviewer. The job runs as root and starts a key proxy and the agent as different users with `runuser`. Tag: the opencode version.
 - `openclaw/`: the OpenClaw gateway for the home-cluster VPS (`openclaw-image`, amd64 only). See `openclaw/README.md`.
 
 The repo was called `opencode-image` until 2026-11-21. The package names did not change.

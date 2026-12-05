@@ -37,3 +37,40 @@ WORKDIR /github/workspace
 # `container:` job replaces the entrypoint and runs steps with `docker exec`.)
 ENTRYPOINT ["/usr/bin/tini", "--"]
 CMD ["bash"]
+
+# --- review: the ci image plus what an agent PR reviewer needs --------------
+# For a GitHub `container:` job that runs a headless opencode reviewer. It adds
+# the opencode CLI, gh, ripgrep, and an unprivileged user `agent` (uid 1001).
+# The job runs as root (see above) and starts the model-key proxy and the agent
+# as different users with `runuser -u <user> --`, so a command the agent runs
+# cannot read the key of the proxy process. The key never goes into the image.
+# Versions and checksums are the same as opencode/Dockerfile.
+FROM ci AS review
+
+ARG TARGETARCH
+ARG OPENCODE_VERSION=2.3.2
+ARG OPENCODE_SHA256_arm64=9d10185acdb72336e086e699ca363a6065f410fd3c1caed0dc8046e95ac06ccb
+ARG OPENCODE_SHA256_amd64=563b5d663637226b6e3bb4bb6803281bc39b0d2cd88db06d674b6420aab009b0
+ARG GH_VERSION=2.104.0
+ARG GH_SHA256_arm64=cb34cefc6f4e77b90731374a2b737516bb8f3033c6ca46aa949e5344f68069e3
+ARG GH_SHA256_amd64=98cb101ad87dbbd3f6b2f2bfcbd43197ccd07643140121d8a9cfaa91eadbc24e
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ripgrep \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN case "$TARGETARCH" in \
+      arm64) oc=arm64; ghx=arm64; oc_sum=$OPENCODE_SHA256_arm64; gh_sum=$GH_SHA256_arm64 ;; \
+      amd64) oc=x64;   ghx=amd64; oc_sum=$OPENCODE_SHA256_amd64; gh_sum=$GH_SHA256_amd64 ;; \
+      *) echo "unsupported arch: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+ && cd /tmp \
+ && curl -fsSLo oc.tgz "https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/opencode-linux-${oc}.tar.gz" \
+ && echo "${oc_sum}  oc.tgz" | sha256sum -c - \
+ && tar -xzf oc.tgz && install -m 0755 opencode /usr/local/bin/opencode \
+ && curl -fsSLo gh.tgz "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_${ghx}.tar.gz" \
+ && echo "${gh_sum}  gh.tgz" | sha256sum -c - \
+ && tar -xzf gh.tgz && install -m 0755 "gh_${GH_VERSION}_linux_${ghx}/bin/gh" /usr/local/bin/gh \
+ && rm -rf /tmp/*
+
+RUN useradd --create-home --uid 1001 --shell /bin/bash agent
