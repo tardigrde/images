@@ -31,6 +31,8 @@ jobs:
           - { key: opencode-eval, dir: opencode, target: eval, image: opencode-image-eval, arch: arm64, runner: ubuntu-24.04-arm }
           - { key: ci, dir: ci, target: ci, image: ci-image, arch: amd64, runner: ubuntu-24.04 }
           - { key: ci, dir: ci, target: ci, image: ci-image, arch: arm64, runner: ubuntu-24.04-arm }
+          - { key: ci-review, dir: ci, target: review, image: ci-review-image, arch: amd64, runner: ubuntu-24.04 }
+          - { key: ci-review, dir: ci, target: review, image: ci-review-image, arch: arm64, runner: ubuntu-24.04-arm }
           # openclaw runs on the VPS only (amd64).
           - { key: openclaw, dir: openclaw, target: "", image: openclaw-image, arch: amd64, runner: ubuntu-24.04 }
     env:
@@ -87,6 +89,11 @@ jobs:
               # tini is PID 1, so xvfb-run gets its ready signal instead of hanging.
               timeout 60 docker run --rm smoke:ci xvfb-run -a bash -c 'test -n "$DISPLAY"'
               ;;
+            ci-review)
+              docker run --rm smoke:ci-review bash -euo pipefail -c 'test "$(id -u)" = 0; opencode --version; gh --version | head -1; rg --version | head -1; node --version; git --version'
+              # The agent user exists, has no sudo, and cannot read a root-only file.
+              docker run --rm smoke:ci-review bash -euo pipefail -c 'echo secret > /root/key; chmod 600 /root/key; ! runuser -u agent -- cat /root/key; test "$(runuser -u agent -- id -u)" = 1001; ! runuser -u agent -- sudo -n true 2>/dev/null'
+              ;;
             openclaw)
               docker run --rm --entrypoint bash smoke:openclaw -c 'test "$(id -u)" = 1000; openclaw --version; composio --version; age --version; sqlite3 --version; git --version; opencode --version; command -v acpx'
               ;;
@@ -123,6 +130,7 @@ jobs:
           - { key: opencode-eval, dir: opencode, image: opencode-image-eval, version_arg: OPENCODE_V2_VERSION }
           # ci: the tag is the Node version of the pinned base image.
           - { key: ci, dir: ci, image: ci-image, version_from: 's/^FROM node:\([0-9.]*\)-.*/\1/p' }
+          - { key: ci-review, dir: ci, image: ci-review-image, version_arg: OPENCODE_VERSION }
           - { key: openclaw, dir: openclaw, image: openclaw-image, version_arg: OPENCLAW_VERSION }
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
