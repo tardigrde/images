@@ -52,7 +52,7 @@ ARG OPENCLAW_VERSION=2026.12.2
 # renovate: datasource=npm depName=clawhub
 ARG CLAWHUB_VERSION=0.27.0
 # renovate: datasource=npm depName=@steipete/summarize
-ARG SUMMARIZE_VERSION=0.26.1
+ARG SUMMARIZE_VERSION=0.29.0
 # renovate: datasource=npm depName=acpx
 ARG ACPX_VERSION=0.23.0
 # Stable v2 channel (npm "latest" of @opencode/cli). Not the beta channel.
