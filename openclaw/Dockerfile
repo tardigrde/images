@@ -57,7 +57,7 @@ ARG SUMMARIZE_VERSION=0.26.1
 ARG ACPX_VERSION=0.23.0
 # Stable v2 channel (npm "latest" of @opencode/cli). Not the beta channel.
 # renovate: datasource=npm depName=@opencode/cli
-ARG OPENCODE_CLI_VERSION=2.4.4
+ARG OPENCODE_CLI_VERSION=2.5.1
 
 RUN npm install -g \
     openclaw@${OPENCLAW_VERSION} \
