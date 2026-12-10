@@ -29,8 +29,10 @@ jobs:
           - { key: opencode-server, dir: opencode, target: server, image: opencode-image, arch: arm64, runner: ubuntu-24.04-arm }
           - { key: opencode-eval, dir: opencode, target: eval, image: opencode-image-eval, arch: amd64, runner: ubuntu-24.04 }
           - { key: opencode-eval, dir: opencode, target: eval, image: opencode-image-eval, arch: arm64, runner: ubuntu-24.04-arm }
-          - { key: ci, dir: ci, target: ci, image: ci-image, arch: amd64, runner: ubuntu-24.04 }
-          - { key: ci, dir: ci, target: ci, image: ci-image, arch: arm64, runner: ubuntu-24.04-arm }
+          # key ci-base, not ci: the publish job downloads digests-<key>-* artifacts,
+          # and digests-ci-* would also match digests-ci-review-* (wrong image).
+          - { key: ci-base, dir: ci, target: ci, image: ci-image, arch: amd64, runner: ubuntu-24.04 }
+          - { key: ci-base, dir: ci, target: ci, image: ci-image, arch: arm64, runner: ubuntu-24.04-arm }
           - { key: ci-review, dir: ci, target: review, image: ci-review-image, arch: amd64, runner: ubuntu-24.04 }
           - { key: ci-review, dir: ci, target: review, image: ci-review-image, arch: arm64, runner: ubuntu-24.04-arm }
           # openclaw runs on the VPS only (amd64).
@@ -84,10 +86,10 @@ jobs:
             opencode-eval)
               docker run --rm smoke:opencode-eval bash -c 'test "$(id -u)" = 0; git --version; gh --version | head -1; rg --version | head -1; /root/.harbor/agents/opencode-v2/node_modules/.bin/opencode --version'
               ;;
-            ci)
-              docker run --rm smoke:ci bash -euo pipefail -c 'test "$(id -u)" = 0; node --version; npm --version; npx --version; git --version'
+            ci-base)
+              docker run --rm smoke:ci-base bash -euo pipefail -c 'test "$(id -u)" = 0; node --version; npm --version; npx --version; git --version'
               # tini is PID 1, so xvfb-run gets its ready signal instead of hanging.
-              timeout 60 docker run --rm smoke:ci xvfb-run -a bash -c 'test -n "$DISPLAY"'
+              timeout 60 docker run --rm smoke:ci-base xvfb-run -a bash -c 'test -n "$DISPLAY"'
               ;;
             ci-review)
               docker run --rm smoke:ci-review bash -euo pipefail -c 'test "$(id -u)" = 0; opencode --version; gh --version | head -1; rg --version | head -1; node --version; git --version'
@@ -129,7 +131,7 @@ jobs:
           - { key: opencode-server, dir: opencode, image: opencode-image, version_arg: OPENCODE_VERSION }
           - { key: opencode-eval, dir: opencode, image: opencode-image-eval, version_arg: OPENCODE_V2_VERSION }
           # ci: the tag is the Node version of the pinned base image.
-          - { key: ci, dir: ci, image: ci-image, version_from: 's/^FROM node:\([0-9.]*\)-.*/\1/p' }
+          - { key: ci-base, dir: ci, image: ci-image, version_from: 's/^FROM node:\([0-9.]*\)-.*/\1/p' }
           - { key: ci-review, dir: ci, image: ci-review-image, version_arg: OPENCODE_VERSION }
           - { key: openclaw, dir: openclaw, image: openclaw-image, version_arg: OPENCLAW_VERSION }
     env:
