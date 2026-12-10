@@ -5,7 +5,7 @@
 # The base is the official Node image (Debian trixie slim), pinned by tag and
 # digest, so Renovate and Dependabot bump both together. The tag of this image
 # is that Node version.
-FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS ci
+FROM node:24.24.0-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7 AS ci
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
