@@ -40,7 +40,7 @@ RUN curl -LsSf https://astral.sh/uv/${UV_VERSION}/install.sh | sh \
 # latest release, and that call failed in CI (rate limit). The installer checks
 # the archive against the release checksums.txt.
 # renovate: datasource=github-releases depName=ComposioHQ/composio extractVersion=^@composio/cli@(?<version>.+)$
-ARG COMPOSIO_VERSION=0.6.5
+ARG COMPOSIO_VERSION=0.6.6
 RUN curl -fsSL https://composio.dev/install \
   | COMPOSIO_INSTALL_DIR=/opt/composio COMPOSIO_BIN_DIR=/usr/local/bin COMPOSIO_INSTALL_SHELL=none sh -s -- "${COMPOSIO_VERSION}" \
   && composio --version
