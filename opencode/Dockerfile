@@ -7,6 +7,9 @@
 FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS base
 
 ARG TARGETARCH
+# Renovate bumps the version only. The two checksums below must change with it:
+# run opencode/bump-opencode.sh on the Renovate branch (it fixes both).
+# renovate: datasource=github-releases depName=anomalyco/opencode extractVersion=^v(?<version>.+)$
 ARG OPENCODE_VERSION=2.3.2
 ARG OPENCODE_SHA256_arm64=9d10185acdb72336e086e699ca363a6065f410fd3c1caed0dc8046e95ac06ccb
 ARG OPENCODE_SHA256_amd64=563b5d663637226b6e3bb4bb6803281bc39b0d2cd88db06d674b6420aab009b0
