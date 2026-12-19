@@ -13,8 +13,8 @@ ARG OPENCODE_SHA256_arm64=14416c34a8b777a9f4f1631eb17b6c4d075c0c7b9a715d45eb7782
 ARG OPENCODE_SHA256_amd64=df2551f1e95cb7f2a2582643303693faf09d0cda16689d5f9f7b1ff380bdd170
 # renovate: datasource=github-releases depName=cli/cli extractVersion=^v(?<version>.+)$
 ARG GH_VERSION=2.108.0
-ARG GH_SHA256_arm64=cb34cefc6f4e77b90731374a2b737516bb8f3033c6ca46aa949e5344f68069e3
-ARG GH_SHA256_amd64=98cb101ad87dbbd3f6b2f2bfcbd43197ccd07643140121d8a9cfaa91eadbc24e
+ARG GH_SHA256_arm64=46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02
+ARG GH_SHA256_amd64=09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
 # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
 ARG MISE_VERSION=2026.11.9
 ARG MISE_SHA256_arm64=b8dd05af6447cee933928664982a8cb2fa646e6951cfc8539db23ce2554a7b04
