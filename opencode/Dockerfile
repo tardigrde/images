@@ -2,19 +2,19 @@
 # Builds for linux/amd64 and linux/arm64.
 # Debian slim (glibc), git, gh, mise, ripgrep. Toolchains (mise) and browsers
 # (Playwright) install at runtime.
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS base
+FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS base
 
 ARG TARGETARCH
 # Renovate bumps the version ARG only. The SHA-256 ARGs must change with it: run
 # scripts/sync-checksums.sh on the Renovate branch.
 # renovate: datasource=github-releases depName=anomalyco/opencode extractVersion=^v(?<version>.+)$
-ARG OPENCODE_VERSION=2.3.2
-ARG OPENCODE_SHA256_arm64=9d10185acdb72336e086e699ca363a6065f410fd3c1caed0dc8046e95ac06ccb
-ARG OPENCODE_SHA256_amd64=563b5d663637226b6e3bb4bb6803281bc39b0d2cd88db06d674b6420aab009b0
+ARG OPENCODE_VERSION=2.6.4
+ARG OPENCODE_SHA256_arm64=14416c34a8b777a9f4f1631eb17b6c4d075c0c7b9a715d45eb7782217437af19
+ARG OPENCODE_SHA256_amd64=df2551f1e95cb7f2a2582643303693faf09d0cda16689d5f9f7b1ff380bdd170
 # renovate: datasource=github-releases depName=cli/cli extractVersion=^v(?<version>.+)$
-ARG GH_VERSION=2.104.0
-ARG GH_SHA256_arm64=cb34cefc6f4e77b90731374a2b737516bb8f3033c6ca46aa949e5344f68069e3
-ARG GH_SHA256_amd64=98cb101ad87dbbd3f6b2f2bfcbd43197ccd07643140121d8a9cfaa91eadbc24e
+ARG GH_VERSION=2.108.0
+ARG GH_SHA256_arm64=46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02
+ARG GH_SHA256_amd64=09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f691e
 # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
 ARG MISE_VERSION=2026.12.12
 ARG MISE_SHA256_arm64=b8dd05af6447cee933928664982a8cb2fa646e6951cfc8539db23ce2554a7b04
