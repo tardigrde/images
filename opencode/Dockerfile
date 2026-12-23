@@ -8,7 +8,7 @@ ARG TARGETARCH
 # Renovate bumps the version ARG only. The SHA-256 ARGs must change with it: run
 # scripts/sync-checksums.sh on the Renovate branch.
 # renovate: datasource=github-releases depName=anomalyco/opencode extractVersion=^v(?<version>.+)$
-ARG OPENCODE_VERSION=2.6.4
+ARG OPENCODE_VERSION=2.6.7
 ARG OPENCODE_SHA256_arm64=14416c34a8b777a9f4f1631eb17b6c4d075c0c7b9a715d45eb7782217437af19
 ARG OPENCODE_SHA256_amd64=df2551f1e95cb7f2a2582643303693faf09d0cda16689d5f9f7b1ff380bdd170
 # renovate: datasource=github-releases depName=cli/cli extractVersion=^v(?<version>.+)$
