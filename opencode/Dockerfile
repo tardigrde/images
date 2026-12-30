@@ -9,8 +9,8 @@ ARG TARGETARCH
 # scripts/sync-checksums.sh on the Renovate branch.
 # renovate: datasource=github-releases depName=anomalyco/opencode extractVersion=^v(?<version>.+)$
 ARG OPENCODE_VERSION=2.7.0
-ARG OPENCODE_SHA256_arm64=14416c34a8b777a9f4f1631eb17b6c4d075c0c7b9a715d45eb7782217437af19
-ARG OPENCODE_SHA256_amd64=df2551f1e95cb7f2a2582643303693faf09d0cda16689d5f9f7b1ff380bdd170
+ARG OPENCODE_SHA256_arm64=15ed34ebf68256a86b808ccbd99d32e9ab654186487c06d8199acb662edb498a
+ARG OPENCODE_SHA256_amd64=da3079ad0a80fa2c4c751ac5a14e1d6f7877f2529cbc417a039fe563e7171c60
 # renovate: datasource=github-releases depName=cli/cli extractVersion=^v(?<version>.+)$
 ARG GH_VERSION=2.108.0
 ARG GH_SHA256_arm64=46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02
