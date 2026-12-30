@@ -50,7 +50,7 @@ RUN case "$TARGETARCH" in \
     esac \
  && curl -fsSLo /tmp/dl "https://github.com/anomalyco/opencode/releases/download/v${OPENCODE_VERSION}/opencode-linux-${a}.tar.gz" \
  && echo "${sum}  /tmp/dl" | sha256sum -c - \
- && mkdir /out && tar -xzf /tmp/dl -C /tmp opencode && install -m 0755 /tmp/opencode /out/opencode
+ && mkdir /out && tar -xzf /tmp/dl -C /out opencode && chmod 0755 /out/opencode && rm /tmp/dl
 
 FROM os AS gh
 ARG TARGETARCH
@@ -66,7 +66,7 @@ RUN case "$TARGETARCH" in \
  && dir="gh_${GH_VERSION}_linux_${TARGETARCH}" \
  && curl -fsSLo /tmp/dl "https://github.com/cli/cli/releases/download/v${GH_VERSION}/${dir}.tar.gz" \
  && echo "${sum}  /tmp/dl" | sha256sum -c - \
- && mkdir /out && tar -xzf /tmp/dl -C /tmp && install -m 0755 "/tmp/${dir}/bin/gh" /out/gh
+ && mkdir /out && tar -xzf /tmp/dl -C /out --strip-components=2 "${dir}/bin/gh" && chmod 0755 /out/gh && rm /tmp/dl
 
 FROM os AS mise
 ARG TARGETARCH
@@ -81,7 +81,7 @@ RUN case "$TARGETARCH" in \
     esac \
  && curl -fsSLo /tmp/dl "https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-${a}" \
  && echo "${sum}  /tmp/dl" | sha256sum -c - \
- && install -D -m 0755 /tmp/dl /out/mise
+ && mkdir /out && mv /tmp/dl /out/mise && chmod 0755 /out/mise
 
 # --- server ------------------------------------------------------------------
 FROM os AS server
