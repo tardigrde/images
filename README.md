@@ -22,9 +22,10 @@ Nothing private goes into the image. Tokens and repos come in at runtime.
 Tags: `<opencode version>`, `latest`, and `<opencode version>-<git sha>`. The
 version is the opencode CLI inside the image (2.x).
 
-`opencode/Dockerfile` has a `base` stage that holds the tools and a `server`
-stage on top. The `server` stage is last, so a plain `docker build .` gives the
-server image.
+`opencode/Dockerfile` has an `os` stage with the apt packages, one stage per
+downloaded tool, and a `server` stage that copies each tool into its own layer.
+So a version bump changes only one layer. The `server` stage is last, so a plain
+`docker build .` gives the server image.
 
 ## server
 
@@ -42,6 +43,8 @@ docker run --rm opencode-image:test --version
 GitHub Actions builds each image natively on an amd64 runner and an arm64
 runner (no QEMU), pushes each by digest, then joins the two into one multi-arch
 tag. Pull requests build and smoke-test both architectures but push nothing.
+Only changed images are built and published (`scripts/plan-builds.sh`). To build
+everything, run the workflow by hand.
 
 ## Update a version
 
@@ -55,9 +58,10 @@ gh api repos/anomalyco/opencode/releases/latest \
 
 Same for `cli/cli` (gh) and `jdx/mise`.
 
-Dependabot (weekly) updates the base image and the actions.
+Renovate (self-hosted, in the home-cluster repo) updates the versions, the base
+images and the actions.
 
 ## Add a variant
 
-Add a stage that starts `FROM base AS <name>`. Then add a row to the `build`
-and `merge` matrices in `.github/workflows/build.yml`, and a smoke test case.
+Add a stage that starts `FROM os AS <name>`. Then add the image to
+`scripts/plan-builds.sh` and a smoke test case to `.github/workflows/build.yml`.
