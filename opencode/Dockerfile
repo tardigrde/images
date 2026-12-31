@@ -71,7 +71,7 @@ RUN case "$TARGETARCH" in \
 FROM os AS mise
 ARG TARGETARCH
 # renovate: datasource=github-releases depName=jdx/mise extractVersion=^v(?<version>.+)$
-ARG MISE_VERSION=2026.12.21
+ARG MISE_VERSION=2026.12.22
 ARG MISE_SHA256_arm64=fefd730df3d53ff0049cc8d376c7e06fe982cce05db4dbbfd617494c2d805f18
 ARG MISE_SHA256_amd64=43f7f3f2176f0cbf5ff69345604c86d55d6dacf062a73c5a4805b952afe406c0
 RUN case "$TARGETARCH" in \
